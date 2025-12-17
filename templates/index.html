@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMSBower Account Checker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --info-color: #17a2b8;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .container {
+            max-width: 1400px;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header h1 {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header .badge {
+            font-size: 0.9rem;
+            padding: 8px 15px;
+            margin: 5px;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-color);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stats-card.valid {
+            border-left-color: var(--success-color);
+        }
+        
+        .stats-card.invalid {
+            border-left-color: var(--danger-color);
+        }
+        
+        .stats-card.total {
+            border-left-color: var(--info-color);
+        }
+        
+        .stats-card .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stats-card .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-bar .progress-bar-striped {
+            background-image: linear-gradient(45deg, 
+                rgba(255,255,255,0.15) 25%, 
+                transparent 25%, 
+                transparent 50%, 
+                rgba(255,255,255,0.15) 50%, 
+                rgba(255,255,255,0.15) 75%, 
+                transparent 75%, 
+                transparent);
+            background-size: 1rem 1rem;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ddd;
+            transition: all 0.3s;
+        }
+        
+        .result-card.valid {
+            border-left-color: var(--success-color);
+            background: linear-gradient(135deg, #d4edda 0%, #f8f9fa 100%);
+        }
+        
+        .result-card.invalid {
+            border-left-color: var(--danger-color);
+            background: linear-gradient(135deg, #f8d7da 0%, #f8f9fa 100%);
+        }
+        
+        .result-card .username {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .result-card .password {
+            font-family: monospace;
+            color: #666;
+        }
+        
+        .result-card .balance {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+        
+        .proxy-type-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .proxy-type-btn {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            background: white;
+            transition: all 0.3s;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .proxy-type-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .proxy-type-btn.active {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .proxy-type-btn.active i {
+            color: white;
+        }
+        
+        .btn-custom {
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-start {
+            background: linear-gradient(135deg, var(--success-color), #2ecc71);
+            color: white;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+        
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+        
+        .btn-stop {
+            background: linear-gradient(135deg, var(--danger-color), #c0392b);
+            color: white;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        .btn-stop:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+        
+        .btn-download {
+            background: linear-gradient(135deg, var(--info-color), #2980b9);
+            color: white;
+            box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
+        }
+        
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(23, 162, 184, 0.4);
+        }
+        
+        .btn-proxy-check {
+            background: linear-gradient(135deg, var(--warning-color), #d35400);
+            color: white;
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+        }
+        
+        .btn-proxy-check:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(243, 156, 18, 0.4);
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            display: none;
+        }
+        
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 15px 15px 0 0;
+            border: none;
+        }
+        
+        .modal-title {
+            font-weight: 600;
+        }
+        
+        .modal-body pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            border: none;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .alert i {
+            margin-right: 10px;
+        }
+        
+        .current-account {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 5px solid var(--warning-color);
+            font-weight: 500;
+            font-family: monospace;
+        }
+        
+        .status-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .status-running {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+        }
+        
+        .status-completed {
+            background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+            color: #0c5460;
+        }
+        
+        .status-stopped {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+        }
+        
+        .status-idle {
+            background: linear-gradient(135deg, #e2e3e5, #d6d8db);
+            color: #383d41;
+        }
+        
+        .proxy-stats {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .proxy-stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .proxy-stat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .proxy-stat-label {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .proxy-stat-value {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .tab-content {
+            background: white;
+            border-radius: 0 0 10px 10px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-top: none;
+        }
+        
+        .nav-tabs {
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .nav-tabs .nav-link {
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #6c757d;
+            font-weight: 500;
+            padding: 12px 25px;
+            transition: all 0.3s;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            color: var(--primary-color);
+            border-bottom: 3px solid rgba(52, 152, 219, 0.3);
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            background: transparent;
+            border-bottom: 3px solid var(--primary-color);
+        }
+        
+        .scrollable-results {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .scrollable-results::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .scrollable-results::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .scrollable-results::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+        
+        .scrollable-results::-webkit-scrollbar-thumb:hover {
+            background: #2980b9;
+        }
+        
+        .proxy-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .proxy-toggle label {
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--success-color);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .slider.round {
+            border-radius: 34px;
+        }
+        
+        .slider.round:before {
+            border-radius: 50%;
+        }
+        
+        @media (max-width: 768px) {
+            .glass-card {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .proxy-type-btn {
+                min-width: 80px;
+                padding: 8px;
+                font-size: 0.8rem;
+            }
+            
+            .btn-custom {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            
+            .stats-card .stat-number {
+                font-size: 2rem;
+            }
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            margin-top: 30px;
+            font-size: 0.9rem;
+        }
+        
+        .footer a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .badge-proxy {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 10px;
+            margin-left: 5px;
+        }
+        
+        .badge-http {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .badge-socks4 {
+            background-color: var(--info-color);
+            color: white;
+        }
+        
+        .badge-socks5 {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .delay-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+        }
+        
+        .delay-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .delay-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .delay-values {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .proxy-result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 4px solid #ddd;
+        }
+        
+        .proxy-result-card.live {
+            border-left-color: var(--success-color);
+            background: linear-gradient(135deg, #d4edda 0%, #f8f9fa 100%);
+        }
+        
+        .proxy-result-card.dead {
+            border-left-color: var(--danger-color);
+            background: linear-gradient(135deg, #f8d7da 0%, #f8f9fa 100%);
+        }
+        
+        .proxy-result-card .proxy-address {
+            font-weight: 600;
+            font-family: monospace;
+        }
+        
+        .proxy-result-card .proxy-speed {
+            color: var(--info-color);
+            font-size: 0.9rem;
+        }
+        
+        .proxy-result-card .proxy-status {
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .proxy-result-card .live-status {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .proxy-result-card .dead-status {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .bot-settings {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid #90caf9;
+        }
+        
+        .bot-settings h5 {
+            color: #1565c0;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .url-test-section {
+            background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid #ce93d8;
+        }
+        
+        .url-test-section h5 {
+            color: #7b1fa2;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .url-test-result {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .form-range::-webkit-slider-thumb {
+            background: var(--primary-color);
+        }
+        
+        .form-range::-moz-range-thumb {
+            background: var(--primary-color);
+        }
+        
+        .content-check-section {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid #a5d6a7;
+        }
+        
+        .content-check-section h5 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .settings-group {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .settings-group:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .settings-group h6 {
+            color: var(--secondary-color);
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .settings-group h6 i {
+            color: var(--primary-color);
+        }
+        
+        .bot-counter {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .bot-counter .btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .bot-count-display {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .bot-warning {
+            font-size: 0.8rem;
+            color: var(--warning-color);
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader"></div>
+    </div>
+
+    <div class="container py-4">
+        <!-- Header -->
+        <div class="header glass-card">
+            <h1><i class="fas fa-shield-alt"></i> SMSBower Account Checker</h1>
+            <p class="lead">Advanced Account Validator with Custom Proxy Checker</p>
+            <div>
+                <span class="badge bg-info"><i class="fas fa-code"></i> {{ dev_info }}</span>
+                <span class="badge bg-warning"><i class="fas fa-life-ring"></i> {{ support_info }}</span>
+                <span class="badge bg-success"><i class="fas fa-bolt"></i> Stealth Mode</span>
+                <span class="badge bg-danger"><i class="fas fa-robot"></i> Custom Bots</span>
+                <span class="badge bg-primary"><i class="fas fa-link"></i> Custom URL Test</span>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Left Column - Controls -->
+            <div class="col-lg-4">
+                <!-- Main Checker Panel -->
+                <div class="glass-card mb-3">
+                    <h3><i class="fas fa-cogs"></i> Account Checker</h3>
+                    
+                    <!-- Wordlist Input -->
+                    <div class="form-group mb-4">
+                        <label class="form-label">Account List</label>
+                        <div class="mb-3">
+                            <textarea id="wordlist" class="form-control" rows="6" placeholder="Enter accounts in format: username:password (one per line)"></textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-primary flex-fill" onclick="uploadWordlist()">
+                                <i class="fas fa-upload"></i> Upload File
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary flex-fill" onclick="getSampleWordlist()">
+                                <i class="fas fa-eye"></i> View Sample
+                            </button>
+                        </div>
+                        <small class="text-muted" id="wordlistInfo">No file uploaded</small>
+                    </div>
+                    
+                    <!-- Proxy Toggle -->
+                    <div class="proxy-toggle">
+                        <label><i class="fas fa-network-wired"></i> Use Proxies</label>
+                        <label class="switch">
+                            <input type="checkbox" id="useProxyToggle" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    
+                    <!-- Proxy Settings (shown when toggle is on) -->
+                    <div id="proxySettingsSection">
+                        <div class="form-group mb-4">
+                            <label class="form-label">Proxy Type</label>
+                            <div class="proxy-type-buttons mb-3">
+                                <button type="button" class="proxy-type-btn" data-proxy-type="none">
+                                    <i class="fas fa-ban"></i> No Proxy
+                                </button>
+                                <button type="button" class="proxy-type-btn active" data-proxy-type="http">
+                                    <i class="fas fa-globe"></i> HTTP
+                                </button>
+                                <button type="button" class="proxy-type-btn" data-proxy-type="socks4">
+                                    <i class="fas fa-exchange-alt"></i> SOCKS4
+                                </button>
+                                <button type="button" class="proxy-type-btn" data-proxy-type="socks5">
+                                    <i class="fas fa-shield-alt"></i> SOCKS5
+                                </button>
+                                <button type="button" class="proxy-type-btn" data-proxy-type="mixed">
+                                    <i class="fas fa-random"></i> Mixed
+                                </button>
+                            </div>
+                            
+                            <input type="hidden" id="proxyMode" value="http">
+                            
+                            <!-- Proxy Source Selection -->
+                            <div class="proxy-source-options mb-3">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="proxySource" id="proxyFileSource" value="file" checked>
+                                    <label class="form-check-label" for="proxyFileSource">
+                                        Upload File
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="proxySource" id="proxyAPISource" value="api">
+                                    <label class="form-check-label" for="proxyAPISource">
+                                        Use API
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Proxy File Upload -->
+                            <div id="proxyFileSection">
+                                <div class="input-group mb-2">
+                                    <input type="file" id="proxyFileUpload" class="form-control" accept=".txt,.csv">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="uploadProxyFile()">
+                                        <i class="fas fa-upload"></i>
+                                    </button>
+                                </div>
+                                <small class="text-muted" id="proxyFormatInfo">Format: ip:port (one per line)</small>
+                                <div id="proxyFileInfo"></div>
+                            </div>
+                            
+                            <!-- Proxy API -->
+                            <div id="proxyAPISection" style="display: none;">
+                                <div class="input-group mb-2">
+                                    <input type="text" id="proxyAPIUrl" class="form-control" placeholder="API URL or leave empty for free sources">
+                                    <button class="btn btn-outline-info" type="button" onclick="getProxySources()">
+                                        <i class="fas fa-link"></i>
+                                    </button>
+                                </div>
+                                <small class="text-muted">Leave empty to use free proxy sources</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Delay Settings -->
+                    <div class="form-group mb-4">
+                        <label class="form-label">Request Delay</label>
+                        <div class="delay-values">
+                            <span>Min: <span id="minDelayValue">3</span>s</span>
+                            <span>Max: <span id="maxDelayValue">8</span>s</span>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <label class="small">Min Delay</label>
+                                <input type="range" id="minDelay" class="delay-slider" min="1" max="10" value="3">
+                            </div>
+                            <div class="col-6">
+                                <label class="small">Max Delay</label>
+                                <input type="range" id="maxDelay" class="delay-slider" min="3" max="20" value="8">
+                            </div>
+                        </div>
+                        <small class="text-muted">Adjust delay between requests to avoid detection</small>
+                    </div>
+                    
+                    <!-- Control Buttons -->
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-custom btn-start" onclick="startChecking()">
+                            <i class="fas fa-play"></i> Start Account Check
+                        </button>
+                        <button type="button" class="btn btn-custom btn-stop" onclick="stopChecking()" disabled id="stopBtn">
+                            <i class="fas fa-stop"></i> Stop Check
+                        </button>
+                        <button type="button" class="btn btn-custom btn-download" onclick="downloadResults()" disabled id="downloadBtn">
+                            <i class="fas fa-download"></i> Download Results
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Proxy Checker Panel -->
+                <div class="glass-card">
+                    <h3><i class="fas fa-vial"></i> Proxy Checker</h3>
+                    
+                    <!-- Proxy List for Checking -->
+                    <div class="form-group mb-3">
+                        <label class="form-label">Proxy List to Check</label>
+                        <div class="mb-3">
+                            <textarea id="proxyListToCheck" class="form-control" rows="5" placeholder="Enter proxies to check (one per line)"></textarea>
+                        </div>
+                        <div class="d-flex gap-2 mb-2">
+                            <button type="button" class="btn btn-outline-primary flex-fill" onclick="loadProxiesFromFile()">
+                                <i class="fas fa-upload"></i> Load File
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary flex-fill" onclick="useCurrentProxies()">
+                                <i class="fas fa-sync"></i> Use Loaded
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Bot Settings -->
+                    <div class="bot-settings">
+                        <h5><i class="fas fa-robot"></i> Bot Settings</h5>
+                        <div class="form-group">
+                            <label class="form-label">Number of Bots (Threads)</label>
+                            <div class="bot-counter">
+                                <button type="button" class="btn btn-outline-danger" onclick="decreaseBots()">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <div class="bot-count-display" id="botCount">20</div>
+                                <button type="button" class="btn btn-outline-success" onclick="increaseBots()">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            <input type="range" class="form-range mt-3" id="botSlider" min="1" max="300" value="20" step="1">
+                            <small class="bot-warning">
+                                <i class="fas fa-exclamation-triangle"></i> Higher bot count = faster checking but more resource usage
+                            </small>
+                        </div>
+                        
+                        <div class="form-group mt-3">
+                            <label class="form-label">Timeout (seconds)</label>
+                            <input type="number" class="form-control" id="proxyTimeout" min="1" max="60" value="10">
+                            <small class="text-muted">Maximum time to wait for proxy response</small>
+                        </div>
+                    </div>
+                    
+                    <!-- URL Test Settings -->
+                    <div class="url-test-section">
+                        <h5><i class="fas fa-link"></i> Test URL Settings</h5>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Default Test URL</label>
+                            <select class="form-select" id="defaultTestUrl">
+                                <option value="https://www.google.com" selected>Google.com (Default)</option>
+                                <option value="https://httpbin.org/ip">Httpbin.org (IP Test)</option>
+                                <option value="https://api.ipify.org?format=json">Ipify.org (JSON IP)</option>
+                                <option value="https://www.amazon.com">Amazon.com</option>
+                                <option value="https://www.facebook.com">Facebook.com</option>
+                                <option value="https://www.youtube.com">YouTube.com</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="useCustomUrl">
+                            <label class="form-check-label" for="useCustomUrl">
+                                Use Custom Test URL
+                            </label>
+                        </div>
+                        
+                        <div class="form-group" id="customUrlSection" style="display: none;">
+                            <label class="form-label">Custom Test URL</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="customTestUrl" placeholder="https://example.com">
+                                <button class="btn btn-outline-primary" type="button" onclick="testCustomUrl()">
+                                    <i class="fas fa-vial"></i> Test
+                                </button>
+                            </div>
+                            <small class="text-muted">Enter the URL you want to test proxies against</small>
+                            <div id="urlTestResult" class="url-test-result"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Content Check Settings -->
+                    <div class="content-check-section">
+                        <h5><i class="fas fa-search"></i> Content Check</h5>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="checkContent">
+                            <label class="form-check-label" for="checkContent">
+                                Check for specific content in response
+                            </label>
+                        </div>
+                        
+                        <div class="form-group" id="contentCheckSection" style="display: none;">
+                            <label class="form-label">Expected Text in Response</label>
+                            <input type="text" class="form-control" id="expectedText" placeholder="Enter text that should appear in response">
+                            <small class="text-muted">Proxy will be marked as LIVE only if this text is found in response</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Proxy Check Controls -->
+                    <div class="d-grid gap-2 mt-3">
+                        <button type="button" class="btn btn-custom btn-proxy-check" onclick="startProxyCheck()">
+                            <i class="fas fa-play"></i> Start Proxy Check
+                        </button>
+                        <button type="button" class="btn btn-custom btn-stop" onclick="stopProxyCheck()" disabled id="stopProxyBtn">
+                            <i class="fas fa-stop"></i> Stop Proxy Check
+                        </button>
+                        <button type="button" class="btn btn-custom btn-download" onclick="downloadLiveProxies()" disabled id="downloadLiveBtn">
+                            <i class="fas fa-download"></i> Download Live
+                        </button>
+                        <button type="button" class="btn btn-custom btn-danger" onclick="removeDeadProxies()" disabled id="removeDeadBtn">
+                            <i class="fas fa-trash"></i> Remove Dead
+                        </button>
+                    </div>
+                    
+                    <!-- Proxy Check Progress -->
+                    <div class="mt-3">
+                        <div class="progress-container">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span id="proxyProgressText">Not started</span>
+                                <span id="proxyProgressPercent">0%</span>
+                            </div>
+                            <div class="progress progress-bar">
+                                <div id="proxyProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 0%" 
+                                     aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><strong>Status:</strong></span>
+                                <span class="status-badge status-idle" id="proxyStatusBadge">IDLE</span>
+                            </div>
+                            <div class="current-account mt-2" id="currentProxy" style="display: none;">
+                                <strong>Testing:</strong> <span id="currentProxyText"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tips Button -->
+                <div class="mt-3">
+                    <button type="button" class="btn btn-outline-info w-100" onclick="getAntiBlockTips()">
+                        <i class="fas fa-lightbulb"></i> Anti-Block Tips
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Right Column - Results -->
+            <div class="col-lg-8">
+                <!-- Status Cards -->
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <div class="stats-card total">
+                            <div class="stat-number" id="totalAccounts">0</div>
+                            <div class="stat-label">Total Accounts</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card valid">
+                            <div class="stat-number" id="validAccounts">0</div>
+                            <div class="stat-label">Valid Accounts</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card invalid">
+                            <div class="stat-number" id="invalidAccounts">0</div>
+                            <div class="stat-label">Invalid Accounts</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card" style="border-left-color: var(--warning-color);">
+                            <div class="stat-number" id="liveProxiesCount">0</div>
+                            <div class="stat-label">Live Proxies</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Main Progress -->
+                <div class="glass-card mb-3">
+                    <h4><i class="fas fa-tasks"></i> Account Check Progress</h4>
+                    <div class="progress-container">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span id="progressText">Not started</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="progress progress-bar">
+                            <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" style="width: 0%" 
+                                 aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><strong>Status:</strong></span>
+                            <span class="status-badge status-idle" id="statusBadge">IDLE</span>
+                        </div>
+                        <div class="current-account mt-2" id="currentAccount" style="display: none;">
+                            <strong>Testing:</strong> <span id="currentAccountText"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Results Tabs -->
+                <div class="glass-card">
+                    <ul class="nav nav-tabs" id="resultsTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="accounts-tab" data-bs-toggle="tab" data-bs-target="#accounts" type="button" role="tab">
+                                <i class="fas fa-users"></i> Account Results
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="proxy-results-tab" data-bs-toggle="tab" data-bs-target="#proxy-results" type="button" role="tab">
+                                <i class="fas fa-vial"></i> Proxy Check Results
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="valid-tab" data-bs-toggle="tab" data-bs-target="#valid" type="button" role="tab">
+                                <i class="fas fa-check-circle"></i> Valid Accounts
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="invalid-tab" data-bs-toggle="tab" data-bs-target="#invalid" type="button" role="tab">
+                                <i class="fas fa-times-circle"></i> Invalid Accounts
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="resultsTabContent">
+                        <!-- Account Results -->
+                        <div class="tab-pane fade show active" id="accounts" role="tabpanel">
+                            <div class="scrollable-results" id="allResults">
+                                <div class="text-center text-muted py-5">
+                                    <i class="fas fa-inbox fa-3x mb-3"></i>
+                                    <p>No account results yet. Start checking to see results here.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Proxy Check Results -->
+                        <div class="tab-pane fade" id="proxy-results" role="tabpanel">
+                            <div class="scrollable-results" id="proxyResults">
+                                <div class="text-center text-muted py-5">
+                                    <i class="fas fa-vial fa-3x mb-3"></i>
+                                    <p>No proxy check results yet. Start proxy check to see results here.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Valid Accounts -->
+                        <div class="tab-pane fade" id="valid" role="tabpanel">
+                            <div class="scrollable-results" id="validResults">
+                                <div class="text-center text-muted py-5">
+                                    <i class="fas fa-check-circle fa-3x mb-3"></i>
+                                    <p>No valid accounts found yet.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Invalid Accounts -->
+                        <div class="tab-pane fade" id="invalid" role="tabpanel">
+                            <div class="scrollable-results" id="invalidResults">
+                                <div class="text-center text-muted py-5">
+                                    <i class="fas fa-times-circle fa-3x mb-3"></i>
+                                    <p>No invalid accounts found yet.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2024 SMSBower Account Checker | Developed with <i class="fas fa-heart text-danger"></i> by @iittechnow</p>
+            <p>For support: <a href="https://t.me/IITTECH" target="_blank">@IITTECH</a></p>
+            <p class="small">This tool is for educational purposes only. Use responsibly.</p>
+        </div>
+    </div>
+
+    <!-- Bootstrap & jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Global variables
+        let currentCheckerId = null;
+        let currentProxyCheckerId = null;
+        let wordlistContent = '';
+        let proxyFileContent = '';
+        let currentProxyType = 'http';
+        let accountEventSource = null;
+        let proxyEventSource = null;
+        let useProxy = true;
+        
+        // Initialize
+        $(document).ready(function() {
+            setupEventListeners();
+            updateProxySettingsVisibility();
+        });
+        
+        function setupEventListeners() {
+            // Proxy toggle
+            $('#useProxyToggle').change(function() {
+                useProxy = $(this).is(':checked');
+                updateProxySettingsVisibility();
+            });
+            
+            // Proxy type buttons
+            $('.proxy-type-btn').click(function() {
+                $('.proxy-type-btn').removeClass('active');
+                $(this).addClass('active');
+                
+                currentProxyType = $(this).data('proxy-type');
+                $('#proxyMode').val(currentProxyType);
+                
+                // Update proxy format info
+                const formatInfo = $('#proxyFormatInfo');
+                if (currentProxyType === 'mixed') {
+                    formatInfo.text('Format: protocol://ip:port (http://, socks4://, socks5://) or ip:port');
+                } else if (currentProxyType === 'none') {
+                    formatInfo.text('No proxy selected');
+                } else {
+                    formatInfo.text(`Format: ip:port (${currentProxyType.toUpperCase()} proxies)`);
+                }
+                
+                // Show/hide sections
+                const proxySourceOptions = $('.proxy-source-options');
+                if (currentProxyType === 'none') {
+                    proxySourceOptions.hide();
+                    $('#proxyFileSection').hide();
+                    $('#proxyAPISection').hide();
+                } else {
+                    proxySourceOptions.show();
+                    const proxySource = $('input[name="proxySource"]:checked').val();
+                    updateProxySource(proxySource);
+                }
+            });
+            
+            // Proxy source selection
+            $('input[name="proxySource"]').change(function() {
+                updateProxySource($(this).val());
+            });
+            
+            // Delay sliders
+            $('#minDelay').on('input', function() {
+                const max = parseInt($('#maxDelay').val());
+                const min = parseInt($(this).val());
+                
+                if (min > max) {
+                    $(this).val(max);
+                    $('#minDelayValue').text(max);
+                } else {
+                    $('#minDelayValue').text(min);
+                }
+            });
+            
+            $('#maxDelay').on('input', function() {
+                const min = parseInt($('#minDelay').val());
+                const max = parseInt($(this).val());
+                
+                if (max < min) {
+                    $(this).val(min);
+                    $('#maxDelayValue').text(min);
+                } else {
+                    $('#maxDelayValue').text(max);
+                }
+            });
+            
+            // Bot slider
+            $('#botSlider').on('input', function() {
+                const botCount = parseInt($(this).val());
+                $('#botCount').text(botCount);
+            });
+            
+            // Custom URL checkbox
+            $('#useCustomUrl').change(function() {
+                if ($(this).is(':checked')) {
+                    $('#customUrlSection').show();
+                } else {
+                    $('#customUrlSection').hide();
+                }
+            });
+            
+            // Content check checkbox
+            $('#checkContent').change(function() {
+                if ($(this).is(':checked')) {
+                    $('#contentCheckSection').show();
+                } else {
+                    $('#contentCheckSection').hide();
+                }
+            });
+        }
+        
+        function updateProxySettingsVisibility() {
+            if (useProxy) {
+                $('#proxySettingsSection').show();
+                // Activate first proxy type button if none is active
+                if (!$('.proxy-type-btn.active').length) {
+                    $('.proxy-type-btn[data-proxy-type="http"]').click();
+                }
+            } else {
+                $('#proxySettingsSection').hide();
+                $('#proxyMode').val('none');
+            }
+        }
+        
+        function updateProxySource(source) {
+            if (currentProxyType === 'none') return;
+            
+            if (source === 'file') {
+                $('#proxyFileSection').show();
+                $('#proxyAPISection').hide();
+            } else if (source === 'api') {
+                $('#proxyFileSection').hide();
+                $('#proxyAPISection').show();
+            }
+        }
+        
+        function increaseBots() {
+            let current = parseInt($('#botCount').text());
+            if (current < 300) {
+                current++;
+                $('#botCount').text(current);
+                $('#botSlider').val(current);
+            }
+        }
+        
+        function decreaseBots() {
+            let current = parseInt($('#botCount').text());
+            if (current > 1) {
+                current--;
+                $('#botCount').text(current);
+                $('#botSlider').val(current);
+            }
+        }
+        
+        function showLoading(message) {
+            $('#loadingOverlay').fadeIn();
+        }
+        
+        function hideLoading() {
+            $('#loadingOverlay').fadeOut();
+        }
+        
+        function showModal(title, content) {
+            const modal = `
+                <div class="modal fade" id="infoModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">${title}</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                ${content}
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            
+            $('body').append(modal);
+            $('#infoModal').modal('show');
+            $('#infoModal').on('hidden.bs.modal', function() {
+                $(this).remove();
+            });
+        }
+        
+        function uploadWordlist() {
+            const fileInput = $('<input type="file" accept=".txt,.csv" style="display: none;">');
+            fileInput.on('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                showLoading('Uploading wordlist...');
+                
+                $.ajax({
+                    url: '/api/upload-wordlist',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(data) {
+                        hideLoading();
+                        if (data.success) {
+                            wordlistContent = data.content;
+                            $('#wordlist').val(wordlistContent);
+                            $('#wordlistInfo').html(`
+                                <span class="text-success">
+                                    <i class="fas fa-check-circle"></i> 
+                                    Uploaded: ${data.filename} (${data.total_lines} lines, ${data.valid_accounts} valid accounts)
+                                </span>
+                            `);
+                        } else {
+                            $('#wordlistInfo').html(`
+                                <span class="text-danger">
+                                    <i class="fas fa-exclamation-circle"></i> 
+                                    ${data.message}
+                                </span>
+                            `);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        hideLoading();
+                        $('#wordlistInfo').html(`
+                            <span class="text-danger">
+                                <i class="fas fa-exclamation-circle"></i> 
+                                Upload failed: ${error}
+                            </span>
+                        `);
+                    }
+                });
+            });
+            
+            fileInput.click();
+        }
+        
+        function getSampleWordlist() {
+            showLoading('Loading sample...');
+            
+            $.get('/api/sample-wordlist')
+                .done(function(data) {
+                    hideLoading();
+                    if (data.success) {
+                        showModal('Sample Wordlist Format', `<pre>${data.sample}</pre>`);
+                    }
+                })
+                .fail(function() {
+                    hideLoading();
+                    alert('Failed to load sample');
+                });
+        }
+        
+        function uploadProxyFile() {
+            const fileInput = $('#proxyFileUpload')[0];
+            if (!fileInput.files.length) {
+                alert('Please select a proxy file');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('proxy_mode', currentProxyType);
+            
+            showLoading('Uploading proxy file...');
+            
+            $.ajax({
+                url: '/api/upload-proxies',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(data) {
+                    hideLoading();
+                    if (data.success) {
+                        proxyFileContent = data.content;
+                        $('#proxyFileInfo').html(`
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle"></i> ${data.message}
+                                <br><small>Loaded ${data.proxy_count} proxies</small>
+                            </div>
+                        `);
+                        // Also populate proxy checker textarea
+                        $('#proxyListToCheck').val(proxyFileContent);
+                    } else {
+                        $('#proxyFileInfo').html(`
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle"></i> ${data.message}
+                            </div>
+                        `);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    hideLoading();
+                    $('#proxyFileInfo').html(`
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle"></i> Upload failed: ${error}
+                        </div>
+                    `);
+                }
+            });
+        }
+        
+        function loadProxiesFromFile() {
+            const fileInput = $('<input type="file" accept=".txt,.csv" style="display: none;">');
+            fileInput.on('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#proxyListToCheck').val(e.target.result);
+                };
+                reader.readAsText(file);
+            });
+            
+            fileInput.click();
+        }
+        
+        function useCurrentProxies() {
+            if (proxyFileContent) {
+                $('#proxyListToCheck').val(proxyFileContent);
+            } else {
+                alert('No proxies loaded yet. Please upload a proxy file first.');
+            }
+        }
+        
+        function testCustomUrl() {
+            const customUrl = $('#customTestUrl').val().trim();
+            const timeout = parseInt($('#proxyTimeout').val());
+            
+            if (!customUrl) {
+                alert('Please enter a custom URL to test');
+                return;
+            }
+            
+            if (!customUrl.startsWith('http://') && !customUrl.startsWith('https://')) {
+                alert('URL must start with http:// or https://');
+                return;
+            }
+            
+            showLoading('Testing custom URL...');
+            
+            $.ajax({
+                url: '/api/test-custom-url',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    test_url: customUrl,
+                    timeout: timeout
+                }),
+                success: function(data) {
+                    hideLoading();
+                    if (data.success) {
+                        $('#urlTestResult').html(`
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle"></i> <strong>URL Test Successful!</strong>
+                                <br>Status Code: <strong>${data.status_code}</strong>
+                                <br>Content Length: <strong>${data.content_length} bytes</strong>
+                                <br><small>${data.message}</small>
+                            </div>
+                        `);
+                    } else {
+                        $('#urlTestResult').html(`
+                            <div class="alert alert-danger">
+                                <i class="fas fa-times-circle"></i> <strong>URL Test Failed!</strong>
+                                <br><small>${data.message}</small>
+                            </div>
+                        `);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    hideLoading();
+                    $('#urlTestResult').html(`
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle"></i> <strong>URL Test Error!</strong>
+                            <br><small>${error}</small>
+                        </div>
+                    `);
+                }
+            });
+        }
+        
+        function startChecking() {
+            const wordlist = $('#wordlist').val().trim();
+            if (!wordlist) {
+                alert('Please enter or upload a wordlist');
+                return;
+            }
+            
+            const delayMin = parseInt($('#minDelay').val());
+            const delayMax = parseInt($('#maxDelay').val());
+            const proxyMode = $('#proxyMode').val();
+            const proxySource = $('input[name="proxySource"]:checked').val();
+            
+            const requestData = {
+                wordlist: wordlist,
+                delay_min: delayMin,
+                delay_max: delayMax,
+                use_proxy: useProxy,
+                proxy_mode: proxyMode
+            };
+            
+            if (useProxy && proxyMode !== 'none') {
+                if (proxySource === 'file' && proxyFileContent) {
+                    requestData.proxy_content = proxyFileContent;
+                } else if (proxySource === 'api') {
+                    const apiUrl = $('#proxyAPIUrl').val().trim();
+                    if (apiUrl) {
+                        requestData.proxy_api_url = apiUrl;
+                    }
+                }
+            }
+            
+            showLoading('Starting account checker...');
+            
+            $.ajax({
+                url: '/api/start-checking',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(requestData),
+                success: function(data) {
+                    hideLoading();
+                    if (data.success) {
+                        currentCheckerId = data.checker_id;
+                        $('#stopBtn').prop('disabled', false);
+                        $('#downloadBtn').prop('disabled', true);
+                        startAccountProgressUpdates();
+                        alert(data.message);
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    hideLoading();
+                    alert('Failed to start checker: ' + error);
+                }
+            });
+        }
+        
+        function stopChecking() {
+            if (!currentCheckerId) return;
+            
+            showLoading('Stopping account checker...');
+            
+            $.ajax({
+                url: '/api/stop-checking',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ checker_id: currentCheckerId }),
+                success: function(data) {
+                    hideLoading();
+                    if (data.success) {
+                        alert(data.message);
+                        if (accountEventSource) {
+                            accountEventSource.close();
+                            accountEventSource = null;
+                        }
+                        $('#stopBtn').prop('disabled', true);
+                        $('#downloadBtn').prop('disabled', false);
+                    }
+                },
+                error: function() {
+                    hideLoading();
+                    alert('Failed to stop checker');
+                }
+            });
+        }
+        
+        function startProxyCheck() {
+            const proxyList = $('#proxyListToCheck').val().trim();
+            if (!proxyList) {
+                alert('Please enter proxies to check');
+                return;
+            }
+            
+            const maxWorkers = parseInt($('#botCount').text());
+            const timeout = parseInt($('#proxyTimeout').val());
+            const useCustomUrl = $('#useCustomUrl').is(':checked');
+            const customUrl = $('#customTestUrl').val().trim();
+            const defaultUrl = $('#defaultTestUrl').val();
+            const checkContent = $('#checkContent').is(':checked');
+            const expectedText = $('#expectedText').val().trim();
+            
+            // Determine test URL
+            let testUrl = defaultUrl;
+            if (useCustomUrl && customUrl) {
+                testUrl = customUrl;
+            }
+            
+            const requestData = {
+                proxy_content: proxyList,
+                proxy_type: currentProxyType,
+                max_workers: maxWorkers,
+                timeout: timeout,
+                test_url: testUrl,
+                use_custom_url: useCustomUrl,
+                custom_url: customUrl,
+                check_content: checkContent,
+                expected_text: expectedText
+            };
+            
+            showLoading('Starting proxy checker...');
+            
+            $.ajax({
+                url: '/api/start-proxy-check',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(requestData),
+                success: function(data) {
+                    hideLoading();
+                    if (data.success) {
+                        currentProxyCheckerId = data.checker_id;
+                        $('#stopProxyBtn').prop('disabled', false);
+                        $('#downloadLiveBtn').prop('disabled', true);
+                        $('#removeDeadBtn').prop('disabled', true);
+                        startProxyProgressUpdates();
+                        alert(data.message);
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    hideLoading();
+                    alert('Failed to start proxy checker: ' + error);
+                }
+            });
+        }
+        
+        function stopProxyCheck() {
+            if (!currentProxyCheckerId) return;
+            
+            showLoading('Stopping proxy checker...');
+            
+            $.ajax({
+                url: '/api/stop-proxy-check',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ checker_id: currentProxyCheckerId }),
+                success: function(data) {
+                    hideLoading();
+                    if (data.success) {
+                        alert(data.message);
+                        if (proxyEventSource) {
+                            proxyEventSource.close();
+                            proxyEventSource = null;
+                        }
+                        $('#stopProxyBtn').prop('disabled', true);
+                        $('#downloadLiveBtn').prop('disabled', false);
+                        $('#removeDeadBtn').prop('disabled', false);
+                    }
+                },
+                error: function() {
+                    hideLoading();
+                    alert('Failed to stop proxy checker');
+                }
+            });
+        }
+        
+        function startAccountProgressUpdates() {
+            if (accountEventSource) {
+                accountEventSource.close();
+            }
+            
+            accountEventSource = new EventSource(`/api/progress/${currentCheckerId}`);
+            
+            accountEventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                
+                if (Object.keys(data).length === 0) {
+                    return; // Empty keep-alive
+                }
+                
+                const progress = data.progress;
+                
+                // Update statistics
+                $('#totalAccounts').text(progress.total);
+                $('#validAccounts').text(progress.valid);
+                $('#invalidAccounts').text(progress.invalid);
+                $('#liveProxiesCount').text(progress.live_proxies || 0);
+                
+                // Update progress bar
+                const percent = progress.total > 0 ? Math.round((progress.tested / progress.total) * 100) : 0;
+                $('#progressBar').css('width', percent + '%');
+                $('#progressPercent').text(percent + '%');
+                $('#progressText').text(`${progress.tested}/${progress.total} accounts tested`);
+                
+                // Update status
+                $('#statusBadge')
+                    .removeClass('status-idle status-running status-completed status-stopped')
+                    .addClass(`status-${progress.status}`)
+                    .text(progress.status.toUpperCase());
+                
+                // Update current account
+                if (progress.current_account) {
+                    $('#currentAccount').show();
+                    $('#currentAccountText').text(progress.current_account);
+                } else {
+                    $('#currentAccount').hide();
+                }
+                
+                // Update results
+                if (progress.results && progress.results.length > 0) {
+                    updateAccountResults(progress.results);
+                }
+                
+                // Handle completion
+                if (data.final || data.stopped) {
+                    if (accountEventSource) {
+                        accountEventSource.close();
+                        accountEventSource = null;
+                    }
+                    $('#stopBtn').prop('disabled', true);
+                    $('#downloadBtn').prop('disabled', false);
+                    if (data.final) {
+                        alert('Account checking completed!');
+                    }
+                }
+            };
+            
+            accountEventSource.onerror = function(error) {
+                console.error('EventSource error:', error);
+                if (accountEventSource) {
+                    accountEventSource.close();
+                    accountEventSource = null;
+                }
+            };
+        }
+        
+        function startProxyProgressUpdates() {
+            if (proxyEventSource) {
+                proxyEventSource.close();
+            }
+            
+            proxyEventSource = new EventSource(`/api/proxy-progress/${currentProxyCheckerId}`);
+            
+            proxyEventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                
+                if (Object.keys(data).length === 0) {
+                    return;
+                }
+                
+                const progress = data.progress;
+                
+                // Update proxy progress bar
+                const percent = progress.total > 0 ? Math.round((progress.tested / progress.total) * 100) : 0;
+                $('#proxyProgressBar').css('width', percent + '%');
+                $('#proxyProgressPercent').text(percent + '%');
+                $('#proxyProgressText').text(`${progress.tested}/${progress.total} proxies tested (${progress.live} live, ${progress.dead} dead)`);
+                
+                // Update proxy status
+                $('#proxyStatusBadge')
+                    .removeClass('status-idle status-running status-completed status-stopped')
+                    .addClass(`status-${progress.status}`)
+                    .text(progress.status.toUpperCase());
+                
+                // Update current proxy
+                if (progress.current_proxy) {
+                    $('#currentProxy').show();
+                    $('#currentProxyText').text(progress.current_proxy);
+                } else {
+                    $('#currentProxy').hide();
+                }
+                
+                // Update proxy results
+                if (progress.results && progress.results.length > 0) {
+                    updateProxyResults(progress.results);
+                }
+                
+                // Update live proxies count
+                $('#liveProxiesCount').text(progress.live);
+                
+                // Handle completion
+                if (data.final || data.stopped) {
+                    if (proxyEventSource) {
+                        proxyEventSource.close();
+                        proxyEventSource = null;
+                    }
+                    $('#stopProxyBtn').prop('disabled', true);
+                    $('#downloadLiveBtn').prop('disabled', false);
+                    $('#removeDeadBtn').prop('disabled', false);
+                    if (data.final) {
+                        alert('Proxy checking completed!');
+                        // Switch to proxy results tab
+                        $('#proxy-results-tab').tab('show');
+                    }
+                }
+            };
+            
+            proxyEventSource.onerror = function(error) {
+                console.error('Proxy EventSource error:', error);
+                if (proxyEventSource) {
+                    proxyEventSource.close();
+                    proxyEventSource = null;
+                }
+            };
+        }
+        
+        function updateAccountResults(results) {
+            $('#allResults').empty();
+            $('#validResults').empty();
+            $('#invalidResults').empty();
+            
+            const sortedResults = [...results].reverse();
+            
+            sortedResults.forEach(result => {
+                const resultCard = createAccountResultCard(result);
+                
+                $('#allResults').prepend(resultCard.clone());
+                
+                if (result.success) {
+                    $('#validResults').prepend(resultCard.clone());
+                } else {
+                    $('#invalidResults').prepend(resultCard.clone());
+                }
+            });
+            
+            if ($('#validResults').children().length === 0) {
+                $('#validResults').html(`
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-check-circle fa-3x mb-3"></i>
+                        <p>No valid accounts found yet.</p>
+                    </div>
+                `);
+            }
+            
+            if ($('#invalidResults').children().length === 0) {
+                $('#invalidResults').html(`
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-times-circle fa-3x mb-3"></i>
+                        <p>No invalid accounts found yet.</p>
+                    </div>
+                `);
+            }
+        }
+        
+        function updateProxyResults(results) {
+            $('#proxyResults').empty();
+            
+            const sortedResults = [...results].reverse();
+            
+            sortedResults.forEach(result => {
+                const resultCard = createProxyResultCard(result);
+                $('#proxyResults').prepend(resultCard);
+            });
+            
+            if ($('#proxyResults').children().length === 0) {
+                $('#proxyResults').html(`
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-vial fa-3x mb-3"></i>
+                        <p>No proxy results yet.</p>
+                    </div>
+                `);
+            }
+        }
+        
+        function createAccountResultCard(result) {
+            const isSuccess = result.success;
+            const cardClass = isSuccess ? 'valid' : 'invalid';
+            const iconClass = isSuccess ? 'fa-check-circle text-success' : 'fa-times-circle text-danger';
+            
+            let html = `<div class="result-card ${cardClass}">`;
+            html += `<div class="d-flex justify-content-between align-items-start">`;
+            html += `<div>`;
+            html += `<div class="username"><i class="fas ${iconClass}"></i> ${result.username}</div>`;
+            html += `<div class="password">${result.password}</div>`;
+            
+            if (isSuccess) {
+                html += `<div class="mt-2">`;
+                html += `<span class="balance"><i class="fas fa-coins"></i> ${result.balance}</span>`;
+                if (result.role_display) {
+                    html += `<div class="small mt-1">${result.role_display}</div>`;
+                }
+                if (result.proxy && result.proxy !== 'No Proxy') {
+                    let proxyBadgeClass = 'http';
+                    if (result.proxy_type === 'socks4') proxyBadgeClass = 'socks4';
+                    if (result.proxy_type === 'socks5') proxyBadgeClass = 'socks5';
+                    html += `<div class="small mt-1"><i class="fas fa-network-wired"></i> Proxy: ${result.proxy} <span class="badge badge-${proxyBadgeClass}">${result.proxy_type?.toUpperCase() || 'HTTP'}</span></div>`;
+                }
+                html += `</div>`;
+            } else {
+                html += `<div class="mt-2 text-danger small"><i class="fas fa-exclamation-triangle"></i> ${result.message}</div>`;
+            }
+            
+            html += `</div>`;
+            html += `<div class="text-end small text-muted">${new Date().toLocaleTimeString()}</div>`;
+            html += `</div>`;
+            html += `</div>`;
+            
+            return $(html);
+        }
+        
+        function createProxyResultCard(result) {
+            const isLive = result.status;
+            const cardClass = isLive ? 'live' : 'dead';
+            const statusClass = isLive ? 'live-status' : 'dead-status';
+            const statusText = isLive ? 'LIVE' : 'DEAD';
+            const iconClass = isLive ? 'fa-check-circle text-success' : 'fa-times-circle text-danger';
+            const speed = result.speed || 'N/A';
+            const responseCode = result.response_code || 'N/A';
+            const ipAddress = result.ip_address ? ` | IP: ${result.ip_address}` : '';
+            
+            let html = `<div class="proxy-result-card ${cardClass}">`;
+            html += `<div class="d-flex justify-content-between align-items-center">`;
+            html += `<div>`;
+            html += `<div class="proxy-address"><i class="fas ${iconClass}"></i> ${result.proxy} <span class="badge badge-${result.proxy_type}">${result.proxy_type.toUpperCase()}</span></div>`;
+            html += `<div class="proxy-speed">Speed: ${speed}s | Status Code: ${responseCode}${ipAddress}</div>`;
+            html += `<div class="small text-muted">${result.message}</div>`;
+            html += `</div>`;
+            html += `</div>`;
+            html += `</div>`;
+            
+            return html;
+        }
+        
+        function downloadResults() {
+            if (!currentCheckerId) {
+                alert('No results to download');
+                return;
+            }
+            
+            window.open(`/api/download-txt/${currentCheckerId}`, '_blank');
+        }
+        
+        function downloadLiveProxies() {
+            if (!currentProxyCheckerId) {
+                alert('No proxy results to download');
+                return;
+            }
+            
+            window.open(`/api/download-live-proxies/${currentProxyCheckerId}`, '_blank');
+        }
+        
+        function removeDeadProxies() {
+            if (!currentProxyCheckerId) {
+                alert('No proxy results available');
+                return;
+            }
+            
+            if (!confirm('Are you sure you want to remove all dead proxies? This will create a new list with only live proxies.')) {
+                return;
+            }
+            
+            showLoading('Removing dead proxies...');
+            
+            $.ajax({
+                url: '/api/remove-dead-proxies',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ checker_id: currentProxyCheckerId }),
+                success: function(data) {
+                    hideLoading();
+                    if (data.success) {
+                        alert(data.message);
+                        $('#proxyListToCheck').val(data.content);
+                        proxyFileContent = data.content;
+                        $('#proxyFileInfo').html(`
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle"></i> ${data.message}
+                                <br><small>Now ${data.live_count} live proxies remaining</small>
+                            </div>
+                        `);
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                },
+                error: function() {
+                    hideLoading();
+                    alert('Failed to remove dead proxies');
+                }
+            });
+        }
+        
+        function getProxySources() {
+            showLoading('Loading proxy sources...');
+            
+            $.get(`/api/get-proxy-sources/${currentProxyType}`)
+                .done(function(data) {
+                    hideLoading();
+                    if (data.success) {
+                        let html = `<h5>${data.proxy_type.toUpperCase()} Proxy Sources</h5>`;
+                        html += `<p>${data.sources.description}</p>`;
+                        
+                        html += '<h6>Free Sources:</h6><ul>';
+                        data.sources.free_sources.forEach(source => {
+                            html += `<li><code>${source}</code></li>`;
+                        });
+                        html += '</ul>';
+                        
+                        showModal('Proxy Sources', html);
+                    }
+                })
+                .fail(function() {
+                    hideLoading();
+                    alert('Failed to load proxy sources');
+                });
+        }
+        
+        function getAntiBlockTips() {
+            showLoading('Loading tips...');
+            
+            $.get('/api/get-anti-block-tips')
+                .done(function(data) {
+                    hideLoading();
+                    let html = '<h5>Anti-Block Techniques</h5>';
+                    html += '<ul class="list-group">';
+                    data.tips.forEach(tip => {
+                        html += `<li class="list-group-item"><i class="fas fa-check text-success me-2"></i> ${tip}</li>`;
+                    });
+                    html += '</ul>';
+                    
+                    html += '<h5 class="mt-4">Recommended Settings</h5>';
+                    html += '<div class="table-responsive">';
+                    html += '<table class="table table-bordered">';
+                    for (const [key, value] of Object.entries(data.recommended_settings)) {
+                        html += `<tr><td>${key.replace('_', ' ')}</td><td><strong>${value}</strong></td></tr>`;
+                    }
+                    html += '</table>';
+                    html += '</div>';
+                    
+                    showModal('Anti-Block Tips & Recommendations', html);
+                })
+                .fail(function() {
+                    hideLoading();
+                    alert('Failed to load tips');
+                });
+        }
+        
+        // Check status on page load
+        function checkExistingCheckers() {
+            if (currentCheckerId) {
+                $.get(`/api/check-status/${currentCheckerId}`)
+                    .done(function(data) {
+                        if (data.exists && data.status === 'running') {
+                            $('#stopBtn').prop('disabled', false);
+                            $('#downloadBtn').prop('disabled', true);
+                            startAccountProgressUpdates();
+                        } else if (data.exists) {
+                            $('#downloadBtn').prop('disabled', false);
+                        }
+                    });
+            }
+            
+            if (currentProxyCheckerId) {
+                $.get(`/api/proxy-check-status/${currentProxyCheckerId}`)
+                    .done(function(data) {
+                        if (data.exists && data.status === 'running') {
+                            $('#stopProxyBtn').prop('disabled', false);
+                            startProxyProgressUpdates();
+                        } else if (data.exists && data.results_available) {
+                            $('#downloadLiveBtn').prop('disabled', false);
+                            $('#removeDeadBtn').prop('disabled', false);
+                        }
+                    });
+            }
+        }
+        
+        // Initialize
+        $(document).ready(function() {
+            checkExistingCheckers();
+        });
+    </script>
+</body>
+</html>
